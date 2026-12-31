@@ -1,0 +1,25 @@
+groups:
+  - name: farm.local
+    rules:
+      - alert: FarmApplicationUnavailable
+        expr: up{job="print-farm"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the application"
+          description: "Check the API on {{ $labels.instance }} and connectivity from the container to the host."
+      - alert: FarmHttpServerErrors
+        expr: sum(increase(http_server_requests_seconds_count{job="print-farm",status=~"5.."}[5m])) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Five or more server errors in the last five minutes"
+      - alert: FarmDependencyUnavailable
+        expr: max by (name) (resilience4j_circuitbreaker_state{job="print-farm",state="open"}) == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Circuit breaker for {{ $labels.name }} open for more than two minutes"

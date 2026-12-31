@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: Print Farm - OctoPrint gateway
+  version: 1.0.0
+paths:
+  /printers/{printerId}/api/job:
+    get:
+      tags: [Printer]
+      operationId: getJob
+      summary: Get current job status and file name
+      security:
+        - apiKey: []
+      parameters:
+        - $ref: '#/components/parameters/PrinterId'
+      responses:
+        '200':
+          description: Current job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobStatus'
+  /printers/{printerId}/api/files/local/{fileName}:
+    post:
+      tags: [Printer]
+      operationId: start
+      summary: Select a preloaded file and start printing
+      security:
+        - apiKey: []
+      parameters:
+        - $ref: '#/components/parameters/PrinterId'
+        - name: fileName
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,153}\.gcode$'
+        - name: X-Attempt-Id
+          in: header
+          required: true
+          description: Stable key for gateways that support idempotency
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileSelection'
+      responses:
+        '204':
+          description: Printer accepted the request
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  parameters:
+    PrinterId:
+      name: printerId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9_-]{1,80}$'
+  schemas:
+    FileSelection:
+      type: object
+      required: [command, print]
+      properties:
+        command:
+          type: string
+          example: select
+        print:
+          type: boolean
+          example: true
+    JobStatus:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          example: Operational
+        job:
+          $ref: '#/components/schemas/Job'
+    Job:
+      type: object
+      properties:
+        file:
+          $ref: '#/components/schemas/FileInfo'
+    FileInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          example: bracket-12.gcode

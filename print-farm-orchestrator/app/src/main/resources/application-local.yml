@@ -1,0 +1,9 @@
+# Only for a local development machine.
+server.address: 127.0.0.1
+spring.flyway.locations: classpath:db/migration,classpath:db/demo
+spring.flyway.out-of-order: true
+app:
+  security.enabled: false
+  demo.enabled: true
+management:
+  tracing.sampling.probability: 1.0

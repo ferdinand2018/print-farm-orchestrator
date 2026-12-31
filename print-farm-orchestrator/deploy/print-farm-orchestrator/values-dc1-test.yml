@@ -1,0 +1,29 @@
+cluster: dc1-test
+profile: test
+replicaCount: 2
+postgres:
+  host: postgres.dc1-test.example.org
+  database: print_farm_test
+  parameters: ""
+kafka:
+  bootstrapServers: kafka-1.dc1-test.example.org:9092,kafka-2.dc1-test.example.org:9092
+cassandra:
+  contactPoints: cassandra-1.dc1-test.example.org:9042,cassandra-2.dc1-test.example.org:9042
+  localDatacenter: dc1
+  keyspace: print_farm_test
+valkey:
+  host: valkey.dc1-test.example.org
+flagd:
+  host: flagd.dc1-test.example.org
+partners:
+  octoprintUrl: https://octoprint-router.dc1-test.example.org
+  catalogUrl: https://catalog.dc1-test.example.org
+  warehouseUrl: https://warehouse.dc1-test.example.org/ws
+oauth:
+  issuerUri: https://id.dc1-test.example.org/realms/print-farm
+otel:
+  endpoint: http://otel-collector.dc1-test.example.org:4318
+vault:
+  store: print-farm-test
+  path: print-farm-orchestrator/test
+  version: "1"

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:printfarm:warehouse:v1" elementFormDefault="qualified">
+    <xs:element name="ReservationRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="operation">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="RESERVE"/>
+                            <xs:enumeration value="STATUS"/>
+                            <xs:enumeration value="SETTLE"/>
+                            <xs:enumeration value="RELEASE"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:element>
+                <xs:element name="attemptId" type="xs:string"/>
+                <xs:element name="spoolId" type="xs:string" minOccurs="0"/>
+                <xs:element name="grams" type="xs:nonNegativeInteger" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="ReservationResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="attemptId" type="xs:string"/>
+                <xs:element name="state">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="RESERVED"/>
+                            <xs:enumeration value="DECLINED"/>
+                            <xs:enumeration value="SETTLED"/>
+                            <xs:enumeration value="RELEASED"/>
+                            <xs:enumeration value="UNKNOWN"/>
+                            <xs:enumeration value="CONFLICT"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:element>
+                <xs:element name="spoolId" type="xs:string" minOccurs="0"/>
+                <xs:element name="reservedGrams" type="xs:nonNegativeInteger" minOccurs="0"/>
+                <xs:element name="usedGrams" type="xs:nonNegativeInteger" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

@@ -1,0 +1,363 @@
+openapi: 3.0.3
+info:
+  title: Print Farm - Fleet
+  version: 1.0.0
+paths:
+  /api/v1/printers:
+    get:
+      tags:
+      - Fleet
+      operationId: listPrinters
+      summary: List printers
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrinterSpec'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Version or state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - Fleet
+      operationId: registerPrinter
+      summary: Add a printer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrinterSpec'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrinterSpec'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Version or state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/printers/{id}/availability:
+    post:
+      tags:
+      - Fleet
+      operationId: setAvailability
+      summary: Change equipment availability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrinterSpec'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Version or state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/profiles:
+    post:
+      tags:
+      - Fleet
+      operationId: registerProfile
+      summary: Add a print profile for a prepared file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileSpec'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileSpec'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Version or state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+      - Fleet
+      operationId: listProfiles
+      summary: List print profiles
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfileSpec'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Version or state conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, code, errorCode, message, timestamp]
+      properties:
+        status: { type: integer, example: 400 }
+        code: { type: string, example: INVALID_REQUEST }
+        errorCode: { type: integer, example: 1001 }
+        message: { type: string, example: Check the request body and parameters }
+        timestamp: { type: string, format: date-time }
+    PrinterSpec:
+      type: object
+      required:
+      - id
+      - kind
+      - widthMm
+      - depthMm
+      - heightMm
+      - nozzleMicrons
+      - material
+      - color
+      - spoolId
+      - online
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^[A-Za-z0-9_-]{1,80}$
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        widthMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        depthMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        heightMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        nozzleMicrons:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        material:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        color:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        spoolId:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        online:
+          type: boolean
+    ProfileSpec:
+      type: object
+      required:
+      - id
+      - model
+      - kind
+      - widthMm
+      - depthMm
+      - heightMm
+      - nozzleMicrons
+      - material
+      - pieces
+      - grams
+      - durationMinutes
+      - fileName
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        model:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        widthMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        depthMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        heightMm:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        nozzleMicrons:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        material:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^.*\S.*$
+        pieces:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        grams:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        durationMinutes:
+          type: integer
+          minimum: 1
+          maximum: 10080
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: ^[A-Za-z0-9_][a-zA-Z0-9_.-]*\.gcode$
+    AvailabilityRequest:
+      type: object
+      required:
+      - online
+      properties:
+        online:
+          type: boolean

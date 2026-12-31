@@ -1,0 +1,29 @@
+{
+  "flags": {
+    "scheduling-v2": {
+      "state": "ENABLED",
+      "variants": { "deadline": false, "slack": true },
+      "defaultVariant": "deadline"
+    },
+    "shadow-planning": {
+      "state": "ENABLED",
+      "variants": { "off": false, "on": true },
+      "defaultVariant": "off"
+    },
+    "auto-reassign": {
+      "state": "ENABLED",
+      "variants": { "manual": false, "automatic": true },
+      "defaultVariant": "manual"
+    },
+    "pause-dispatch": {
+      "state": "ENABLED",
+      "variants": { "allow": false, "pause": true },
+      "defaultVariant": "allow"
+    },
+    "telemetry-batch-size": {
+      "state": "ENABLED",
+      "variants": { "small": 25, "normal": 100, "large": 250 },
+      "defaultVariant": "normal"
+    }
+  }
+}

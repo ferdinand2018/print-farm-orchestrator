@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:p="urn:printfarm:orders:v1">
+    <soap:Body>
+        <p:SubmitPrintOrderRequest>
+            <p:source>shop</p:source>
+            <p:externalId>A-48</p:externalId>
+            <p:model>bracket-v1</p:model>
+            <p:material>PLA</p:material>
+            <p:color>black</p:color>
+            <p:quantity>48</p:quantity>
+            <p:dueAt>2031-07-01T13:00:00Z</p:dueAt>
+            <p:urgent>false</p:urgent>
+        </p:SubmitPrintOrderRequest>
+    </soap:Body>
+</soap:Envelope>

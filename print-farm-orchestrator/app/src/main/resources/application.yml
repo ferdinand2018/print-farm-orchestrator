@@ -1,0 +1,159 @@
+spring:
+  application:
+    name: print-farm-orchestrator
+  profiles:
+    default: local
+  autoconfigure:
+    exclude:
+      # OpenMetrics exemplars otherwise include trace and span IDs even with OTLP export disabled.
+      - org.springframework.boot.actuate.autoconfigure.tracing.prometheus.PrometheusExemplarsAutoConfiguration
+      - org.springframework.boot.autoconfigure.cassandra.CassandraAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.cassandra.CassandraDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.cassandra.CassandraRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.cassandra.CassandraReactiveDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.cassandra.CassandraReactiveRepositoriesAutoConfiguration
+  webservices:
+    path: /ws
+    servlet.init.transformWsdlLocations: true
+  threads.virtual.enabled: true
+  jackson:
+    deserialization.fail-on-unknown-properties: true
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/farm}
+    username: ${POSTGRES_USER:farm}
+    password: ${POSTGRES_PASSWORD:farm-local}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc:
+      time_zone: UTC
+      batch_size: 50
+  flyway:
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  cassandra:
+    contact-points: ${CASSANDRA_CONTACT_POINTS:localhost:9042}
+    local-datacenter: ${CASSANDRA_LOCAL_DATACENTER:datacenter1}
+    keyspace-name: ${CASSANDRA_KEYSPACE:print_farm}
+    username: ${CASSANDRA_USER:}
+    password: ${CASSANDRA_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: print-farm
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.block.ms: 3000
+    listener:
+      observation-enabled: true
+      ack-mode: record
+    template.observation-enabled: true
+
+app:
+  security:
+    enabled: true
+    issuer: ${OAUTH_ISSUER_URI:}
+  telemetry.enabled: false
+  events.enabled: false
+  demo.enabled: false
+  partners.enabled: false
+  outbox:
+    initial-delay: 30s
+    poll-ms: 2000
+    max-replays: 6
+  flags:
+    remote: false
+    host: ${FLAGD_HOST:localhost}
+    port: ${FLAGD_PORT:8013}
+    cache-ttl: ${FLAGS_CACHE_TTL:2m}
+    scheduling-v2: false
+    shadow-planning: false
+    pause-dispatch: false
+    auto-reassign: false
+  cache.shared: false
+
+valkey:
+  host: ${VALKEY_HOST:localhost}
+  port: ${VALKEY_PORT:6379}
+  username: ${VALKEY_USER:}
+  password: ${VALKEY_PASSWORD:}
+  timeout: 1s
+  ssl: false
+
+client:
+  printer:
+    name: octoprint
+    host: ${OCTOPRINT_URL:http://localhost:5000}
+    api-key: ${OCTOPRINT_API_KEY:}
+    single-printer-id: ${SINGLE_PRINTER_ID:}
+    # Allow only if the gateway deduplicates launches by X-Attempt-Id.
+    idempotent-start: ${PRINTER_IDEMPOTENT_START:false}
+    connect-timeout: 1s
+    read-timeout: 2s
+    availability-timeout: 12s
+    max-concurrent-calls: 12
+    retry:
+      delay: 200ms
+      max-attempt: 3
+    circuit-breaker:
+      open-duration: 10s
+  catalog:
+    name: material-catalog
+    host: ${CATALOG_URL:http://localhost:9091}
+    login: ${CATALOG_LOGIN:}
+    password: ${CATALOG_PASSWORD:}
+    connect-timeout: 1s
+    read-timeout: 2s
+    max-concurrent-calls: 12
+    retry:
+      delay: 100ms
+      max-attempt: 3
+    circuit-breaker:
+      open-duration: 10s
+  warehouse:
+    host: ${WAREHOUSE_URL:http://localhost:9091/ws}
+    login: ${WAREHOUSE_LOGIN:}
+    password: ${WAREHOUSE_PASSWORD:}
+    mtls-enabled: ${APP_PARTNERS_MTLS_ENABLED:false}
+    connect-timeout: 1s
+    read-timeout: 2s
+    max-concurrent-calls: 12
+    retry:
+      delay: 200ms
+      max-attempt: 3
+    circuit-breaker:
+      open-duration: 10s
+
+management:
+  endpoints.web.exposure.include: health,info,prometheus
+  endpoint.health:
+    probes.enabled: true
+    show-details: never
+  metrics:
+    tags.application: ${spring.application.name}
+    distribution.percentiles-histogram:
+      http.server.requests: true
+      farm.planning: true
+  tracing.sampling.probability: 0.1
+  otlp.tracing.export.enabled: ${EXPORT_TRACES:false}
+  otlp.tracing.endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+
+logging:
+  structured.format.console: io.printfarm.config.FarmLogFormatter
+  structured.format.file: io.printfarm.config.FarmLogFormatter
+  level:
+    root: INFO
+    org.apache.kafka.clients.NetworkClient: WARN
+    org.hibernate.orm.jdbc.bind: OFF
+springdoc:
+  swagger-ui:
+    disable-swagger-default-url: true
+    path: /swagger-ui.html

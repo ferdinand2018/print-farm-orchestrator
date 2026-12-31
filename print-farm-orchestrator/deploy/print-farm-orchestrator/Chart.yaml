@@ -1,0 +1,6 @@
+apiVersion: v2
+name: print-farm-orchestrator
+description: "Scheduling and execution service for a 3D print farm"
+type: application
+version: 0.3.0
+appVersion: "2.1.0"

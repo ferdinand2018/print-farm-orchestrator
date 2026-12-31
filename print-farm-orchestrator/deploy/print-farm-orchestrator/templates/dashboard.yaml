@@ -1,0 +1,12 @@
+{{- if .Values.monitoring.dashboard }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "farm.name" . }}-dashboard
+  labels:
+    {{- include "farm.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  print-farm.json: |
+    {{- .Files.Get "files/dashboard.json" | nindent 4 }}
+{{- end }}

@@ -1,0 +1,53 @@
+name: Print farm CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+
+      - name: Check Docker, Compose and four Helm releases
+        run: |
+          docker info
+          docker compose --profile '*' config -q
+          sh deploy/validate.sh
+
+      - name: Assemble and run unit and component tests
+        run: ./gradlew --no-daemon fullBuild
+
+      - name: Save test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            component-tests/build/reports/
+          retention-days: 7
+
+      - name: Save executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: print-farm-orchestrator
+          path: app/build/libs/print-farm-orchestrator.jar
+          if-no-files-found: error
