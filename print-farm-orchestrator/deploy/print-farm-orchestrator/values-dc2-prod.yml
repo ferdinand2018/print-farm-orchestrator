@@ -1,0 +1,39 @@
+cluster: dc2-prod
+profile: prod
+replicaCount: 3
+postgres:
+  host: postgres.dc2-prod.example.org
+  database: print_farm_prod
+  parameters: "?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+kafka:
+  bootstrapServers: kafka-1.dc2-prod.example.org:9093,kafka-2.dc2-prod.example.org:9093
+cassandra:
+  contactPoints: cassandra-1.dc2-prod.example.org:9042,cassandra-2.dc2-prod.example.org:9042
+  localDatacenter: dc2
+  keyspace: print_farm_prod
+valkey:
+  host: valkey.dc2-prod.example.org
+flagd:
+  host: flagd.dc2-prod.example.org
+partners:
+  octoprintUrl: https://octoprint-router.dc2-prod.example.org
+  catalogUrl: https://catalog.dc2-prod.example.org
+  warehouseUrl: https://warehouse.dc2-prod.example.org/ws
+oauth:
+  issuerUri: https://id.dc2-prod.example.org/realms/print-farm
+otel:
+  endpoint: http://otel-collector.dc2-prod.example.org:4318
+vault:
+  store: print-farm-prod
+  path: print-farm-orchestrator/prod
+  version: "1"
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+warehouseMtls:
+  enabled: true
+  existingSecret: farm-dc2-prod-warehouse-tls

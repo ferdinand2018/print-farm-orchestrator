@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Printer telemetry
+  description: Printer events ordered by measurement time.
+  version: 1.0.0
+tags:
+  - name: Telemetry
+    description: Sensor readings and print progress
+paths:
+  /api/v1/telemetry/{printerId}:
+    get:
+      tags: [Telemetry]
+      operationId: getTelemetry
+      summary: Get recent readings over up to seven days
+      description: The interval includes from and excludes to. Times have millisecond precision. Newest readings come first.
+      parameters:
+        - in: path
+          name: printerId
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+          example: P1
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date-time }
+          example: '2026-01-01T09:00:00Z'
+        - in: query
+          name: to
+          required: true
+          schema: { type: string, format: date-time }
+          example: '2026-01-01T14:00:00Z'
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Readings or an empty list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TelemetryReading'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/telemetry/simulate:
+    post:
+      tags: [Telemetry]
+      operationId: simulateTelemetry
+      summary: Submit a single event to the demo environment
+      description: Available only with app.demo.enabled and live telemetry disabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryReading'
+      responses:
+        '204':
+          description: Event added to local history
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Simulation disabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Event identifier reused with a different payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  responses:
+    BadRequest:
+      description: Invalid interval, date, limit or event body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Telemetry processing failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [status, code, errorCode, message, timestamp]
+      properties:
+        status: { type: integer, example: 400 }
+        code: { type: string, example: INVALID_REQUEST }
+        errorCode: { type: integer, example: 1001 }
+        message: { type: string, example: Check the request body and parameters }
+        timestamp: { type: string, format: date-time }
+    TelemetryReading:
+      type: object
+      required: [version, source, eventId, printerId, sequence, recordedAt, kind]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 1
+          example: 1
+        source:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: farm-gateway
+        eventId:
+          type: string
+          format: uuid
+          example: '9769fe41-375e-4b91-ad24-d5ad37f344b8'
+        printerId:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: P1
+        attemptId:
+          type: string
+          format: uuid
+          description: Required for events related to a specific print attempt.
+        sequence:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 42
+        recordedAt:
+          type: string
+          format: date-time
+          example: '2026-01-01T10:05:10Z'
+        kind:
+          type: string
+          description: READING, STARTED, PROGRESS, STOPPED, COMPLETED or FAILED.
+          example: READING
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 56
+        nozzleC:
+          type: number
+          format: double
+          example: 215.5
+        bedC:
+          type: number
+          format: double
+          example: 65.0

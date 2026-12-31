@@ -1,0 +1,31 @@
+# Test overrides applied on top of classpath:/application.yml.
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 3000
+  kafka:
+    listener:
+      concurrency: 1
+app:
+  telemetry:
+    enabled: true
+  partners:
+    enabled: true
+  events:
+    enabled: true
+  flags:
+    remote: true
+  cache:
+    shared: true
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  metrics:
+    tags:
+      cluster: ${FARM_CLUSTER}
+      environment: test

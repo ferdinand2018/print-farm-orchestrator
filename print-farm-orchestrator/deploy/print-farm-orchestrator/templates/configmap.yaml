@@ -1,0 +1,13 @@
+{{- if not (has .Values.profile (list "test" "prod")) -}}
+{{- fail "profile must be test or prod" -}}
+{{- end }}
+{{- $filename := printf "application-%s.yml" .Values.profile }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "farm.name" . }}-config
+  labels:
+    {{- include "farm.labels" . | nindent 4 }}
+data:
+  {{ $filename }}: |
+    {{- required "Spring profile file is missing" (.Files.Get (printf "files/%s" $filename)) | nindent 4 }}

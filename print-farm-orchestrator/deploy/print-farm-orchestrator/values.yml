@@ -1,0 +1,63 @@
+# Pass this file with -f before the cluster-specific file.
+cluster: dc1-test
+profile: test
+replicaCount: 2
+image:
+  repository: print-farm-orchestrator
+  tag: "2.1.0"
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+
+# Endpoints only. Credentials and keys come from a Secret.
+postgres:
+  host: postgres
+  port: 5432
+  database: print_farm
+  parameters: ""
+kafka:
+  bootstrapServers: kafka:9092
+cassandra:
+  contactPoints: cassandra:9042
+  localDatacenter: dc1
+  keyspace: print_farm
+valkey:
+  host: valkey
+  port: 6379
+flagd:
+  host: flagd
+  port: 8013
+partners:
+  octoprintUrl: https://octoprint-router:5000
+  singlePrinterId: ""
+  idempotentStart: false
+  catalogUrl: https://catalog:8443
+  warehouseUrl: https://warehouse:8443/ws
+oauth:
+  issuerUri: https://id.example.org/realms/print-farm-test
+otel:
+  exportEnabled: false
+  endpoint: http://otel-collector:4318
+# The namespaced SecretStore connects to Vault KV v2.
+# Pin the KV record version loaded into Kubernetes.
+vault:
+  store: print-farm-test
+  path: print-farm-orchestrator/test
+  version: "1"
+  refreshInterval: 1h
+monitoring:
+  # Prometheus Operator mode disables scrape annotations on pods.
+  serviceMonitor: false
+  rules: false
+  labels: {}
+  # Grafana dashboard sidecar support.
+  dashboard: false
+warehouseMtls:
+  enabled: false
+  existingSecret: print-farm-warehouse-tls

@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Print Farm - Material catalog
+  version: 1.0.0
+paths:
+  /materials:
+    get:
+      tags: [Catalog]
+      operationId: getMaterial
+      summary: Check material availability
+      parameters:
+        - name: code
+          required: true
+          in: query
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 80
+            example: PLA
+      responses:
+        '200':
+          description: Material
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Material'
+components:
+  schemas:
+    Material:
+      type: object
+      required: [code, enabled]
+      properties:
+        code:
+          type: string
+          example: PLA
+        enabled:
+          type: boolean
+          example: true

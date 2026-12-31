@@ -1,0 +1,52 @@
+{{- if .Values.monitoring.rules }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "farm.name" . }}
+  labels:
+    {{- include "farm.labels" . | nindent 4 }}
+    {{- with .Values.monitoring.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: {{ include "farm.name" . }}.{{ .Values.cluster }}
+      rules:
+        - alert: FarmMetricsUnavailable
+          expr: |
+            absent_over_time(jvm_memory_used_bytes{application="{{ .Chart.Name }}",cluster="{{ .Values.cluster }}"}[5m])
+          for: 1m
+          labels:
+            severity: critical
+            cluster: {{ .Values.cluster | quote }}
+          annotations:
+            summary: "No metrics from any replica in {{ .Values.cluster }} for five minutes"
+        - alert: FarmHttpServerErrors
+          expr: |
+            sum(increase(http_server_requests_seconds_count{application="{{ .Chart.Name }}",cluster="{{ .Values.cluster }}",status=~"5.."}[5m])) >= 5
+          for: 2m
+          labels:
+            severity: warning
+            cluster: {{ .Values.cluster | quote }}
+          annotations:
+            summary: "At least five HTTP 5xx responses in five minutes on {{ .Values.cluster }}"
+        - alert: FarmTelemetryRejected
+          expr: |
+            sum(increase(print_farm_telemetry_rejected_total{cluster="{{ .Values.cluster }}"}[5m])) > 0
+          for: 1m
+          labels:
+            severity: warning
+            cluster: {{ .Values.cluster | quote }}
+          annotations:
+            summary: "Check rejected printer events in {{ .Values.cluster }}"
+        - alert: FarmDependencyUnavailable
+          expr: |
+            max by (name) (resilience4j_circuitbreaker_state{application="{{ .Chart.Name }}",cluster="{{ .Values.cluster }}",state="open"}) == 1
+          for: 2m
+          labels:
+            severity: critical
+            cluster: {{ .Values.cluster | quote }}
+          annotations:
+            summary: "Circuit breaker open for over two minutes in {{ .Values.cluster }}"
+            description: 'Check {{ "{{ $labels.name }}" }} in the service logs. Use mdc.traceId to follow a local request.' 
+{{- end }}

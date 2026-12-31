@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$/print-farm-orchestrator" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$/print-farm-orchestrator" />
+            <option value="$PROJECT_DIR$/print-farm-orchestrator/app" />
+            <option value="$PROJECT_DIR$/print-farm-orchestrator/component-tests" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>

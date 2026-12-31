@@ -1,0 +1,48 @@
+# Base settings and contracts come from classpath:/application.yml.
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 3000
+  kafka:
+    listener:
+      concurrency: 3
+    properties:
+      "[security.protocol]": SASL_SSL
+      "[sasl.mechanism]": SCRAM-SHA-512
+    jaas:
+      enabled: true
+      login-module: org.apache.kafka.common.security.scram.ScramLoginModule
+      control-flag: REQUIRED
+      options:
+        username: ${KAFKA_LOGIN}
+        password: ${KAFKA_PASSWORD}
+  cassandra:
+    ssl:
+      enabled: true
+valkey:
+  ssl: true
+app:
+  telemetry:
+    enabled: true
+  partners:
+    enabled: true
+  events:
+    enabled: true
+  flags:
+    remote: true
+  cache:
+    shared: true
+management:
+  metrics:
+    tags:
+      cluster: ${FARM_CLUSTER}
+      environment: prod
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

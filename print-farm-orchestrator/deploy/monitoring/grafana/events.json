@@ -1,0 +1,53 @@
+{
+  "uid": "print-farm-events",
+  "title": "Print events and traces",
+  "tags": ["print-farm", "logs"],
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "15s",
+  "links": [
+    { "type": "link", "title": "Farm metrics", "url": "/d/print-farm-overview", "includeVars": false, "keepTime": true }
+  ],
+  "templating": {
+    "list": [
+      { "name": "needle", "label": "Text or trace ID", "type": "textbox", "query": "", "current": { "text": "", "value": "" } }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "logs",
+      "title": "Recent application logs",
+      "description": "Filter by a message fragment or the value of mdc.traceId in a log entry.",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 12 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{application=\"print-farm-orchestrator\",cluster=\"local\"} |= \"${needle}\"",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ],
+      "options": { "showTime": true, "showLabels": false, "enableLogDetails": true, "wrapLogMessage": true, "sortOrder": "Descending" }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Recent Tempo traces",
+      "description": "Only available with OTLP export enabled. The text filter applies to logs only.",
+      "gridPos": { "x": 0, "y": 12, "w": 24, "h": 10 },
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"print-farm-orchestrator\" }",
+          "tableType": "traces",
+          "limit": 50
+        }
+      ]
+    }
+  ]
+}

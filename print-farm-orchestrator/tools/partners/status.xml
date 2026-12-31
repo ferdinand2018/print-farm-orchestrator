@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:p="urn:printfarm:orders:v1">
+    <soap:Body>
+        <p:GetOrderStatusRequest>
+            <p:id>35790cd1-d518-48e7-8967-a2749102e981</p:id>
+        </p:GetOrderStatusRequest>
+    </soap:Body>
+</soap:Envelope>
